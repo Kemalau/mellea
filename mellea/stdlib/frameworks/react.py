@@ -3,7 +3,7 @@
 # from PIL import Image as PILImage
 from mellea.backends.model_options import ModelOption
 from mellea.core.backend import Backend, BaseModelSubclass
-from mellea.core.base import AbstractMelleaTool, ModelOutputThunk
+from mellea.core.base import AbstractMelleaTool, ComputedModelOutputThunk
 from mellea.core.utils import FancyLogger
 from mellea.stdlib import functional as mfuncs
 
@@ -29,7 +29,7 @@ async def react(
     model_options: dict | None = None,
     tools: list[AbstractMelleaTool] | None,
     loop_budget: int = 10,
-) -> tuple[ModelOutputThunk[str], ChatContext]:
+) -> tuple[ComputedModelOutputThunk[str], ChatContext]:
     """Asynchronous ReACT pattern (Think -> Act -> Observe -> Repeat Until Done); attempts to accomplish the provided goal given the provided tools.
 
     Args:
@@ -82,6 +82,7 @@ async def react(
             strategy=None,
             model_options=model_options,
             tool_calls=True,
+            await_result=True,
         )
 
         # Have to assert this due to type hints.
@@ -110,6 +111,7 @@ async def react(
                     strategy=None,
                     model_options=model_options,
                     format=format,
+                    await_result=True,
                 )
                 assert isinstance(next_context, ChatContext)
                 context = next_context
